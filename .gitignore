@@ -1,0 +1,18 @@
+# 사이트 파일만 올린다 (나머지는 로컬 작업물)
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/campus.json
+!/geumjeong.json
+!/api/
+!/package.json
+!/manifest.webmanifest
+!/og.jpg
+!/sanjini-ai.png
+!/icon.svg
+!/icon-192.png
+!/icon-512.png
+!/apple-touch-icon.png
+.vercel
+.env*
