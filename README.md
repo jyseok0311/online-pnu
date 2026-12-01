@@ -4,7 +4,7 @@
 
 - 사이트: https://online-pnu.vercel.app
 - 구성: `index.html`(앱 전체), `campus.json`(건물·길·지형), `geumjeong.json`(금정산 지형), `api/`(Vercel 서버 함수: 식단·공지·방문 통계 등)
-- 배포: Vercel (`npx vercel deploy --prod`)
+- 배포: Vercel — `main` 브랜치에 푸시하면 자동으로 실사이트(https://online-pnu.vercel.app)에 배포됩니다
 
 ## 데이터 출처
 - 지도 데이터 © OpenStreetMap 기여자 (ODbL)
