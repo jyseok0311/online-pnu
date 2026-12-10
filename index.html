@@ -4467,7 +4467,7 @@ if (location.search.includes('debug')) window.__pnu = {
   goBld(name) { const b = C.buildings.find(x => x.n === name); const d = doorOf(b, b.c[0] + 60, b.c[1] + 60); this.goTo(d.x, d.z); return [Math.round(d.x), Math.round(d.z)]; },
   noSnow() { nextFlurry = Infinity; },
   pick: (px, py) => { const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, -(py / innerHeight * 2 - 1)), camera); return r.intersectObjects(scene.children, true).slice(0, 4).map(h => [Math.round(h.distance), h.object.type, h.object.material?.type, h.object.material?.color?.getHexString?.(), h.object.material?.side, !!h.object.material?.userData?.noAO, h.point.toArray().map(Math.round)]); },
-  post: k => { if (POST.ao && k !== undefined) POST.ao.output = POST.AO_OUT[k] ?? 0; return { on: POST.on, ao: !!POST.ao }; },
+  post: k => { if (POST.ao && k !== undefined) POST.ao.output = POST.AO_OUT[k] ?? 0; return { on: POST.on, ao: !!POST.ao, nk: POST.nk, bloom: POST.bloom && [POST.bloom.strength, POST.bloom.radius, POST.bloom.threshold, POST.c?.passes.indexOf(POST.bloom)] }; },
   gj: () => ({ trees: GJ.trees || 0, labels: GJ.sprites?.length || 0, ready: !!GJ.data }),
   info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, step: perf.step }),
   stat: () => { let mesh = 0, vis = 0, shadow = 0, light = 0; const geo = new Set(), mt = new Set(); scene.traverse(o => { if (o.isLight) light++; if (!o.isMesh && !o.isPoints && !o.isSprite) return; mesh++; geo.add(o.geometry); mt.add(o.material); let v = true, q = o; while (q) { if (!q.visible) { v = false; break; } q = q.parent; } if (v) vis++; if (o.castShadow) shadow++; }); return { mesh, vis, shadow, light, geo: geo.size, mat: mt.size, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pr: renderer.getPixelRatio(), step: perf.step, mem: renderer.info.memory }; },
@@ -5348,7 +5348,8 @@ async function postInit() {
     ao.gtaoMaterial.needsUpdate = true;
     c.addPass(ao); POST.ao = ao; POST.AO_OUT = GTAOPass.OUTPUT;
     }
-    POST.bloom = new UnrealBloomPass(new THREE.Vector2(TOUCH_DEV ? w / 2 : w, TOUCH_DEV ? h / 2 : h), .25, .5, 2.2); // 휴대폰은 절반 해상도로 번짐 계산 c.addPass(POST.bloom); bloomFor(POST.nk || 0);
+    POST.bloom = new UnrealBloomPass(new THREE.Vector2(TOUCH_DEV ? w / 2 : w, TOUCH_DEV ? h / 2 : h), .25, .5, 2.2); // 휴대폰은 절반 해상도로 번짐 계산
+    c.addPass(POST.bloom); bloomFor(POST.nk || 0);
     c.addPass(new OutputPass());
     await prewarm(c.renderTarget1, false);
     POST.c = c; POST.on = perf.step === 0 && !POST.off;
@@ -5358,7 +5359,7 @@ async function postInit() {
 // 빛 번짐 세기: 낮엔 햇빛 반사만 살짝, 저녁·밤엔 창문 불빛·가로등·은행나무 조명이 화사하게 번진다
 function bloomFor(k) {
   const b = POST.bloom; if (!b) return;
-  b.strength = .25 + k * .75; b.radius = .5 + k * .28; b.threshold = 2.2 - k * 1.4;
+  b.strength = .25 + k * .55; b.radius = .5 + k * .28; b.threshold = 2.2 - k * 1.7;
 }
 nightFx.push(k => { POST.nk = k; bloomFor(k); });
 function postRender() {
